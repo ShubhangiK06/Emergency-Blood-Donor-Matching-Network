@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emergency Blood &amp; Organ Donor Matching Network</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Interactive Telemetry Animated Background Canvas -->
+  <canvas id="telemetry-bg-canvas" class="telemetry-canvas" aria-hidden="true"></canvas>
+
+  <!-- ====================================================================
+       AUTHENTICATION / ROLE SELECTION PORTAL
+       ==================================================================== -->
+  <div id="login-portal-overlay" class="login-portal-overlay">
+    <!-- Dedicated Bio-Telemetry Particle Animation Canvas -->
+    <canvas id="login-portal-canvas" class="login-portal-canvas" aria-hidden="true"></canvas>
+
+    <div class="login-portal-box">
+      <div class="login-header">
+        <div class="login-brand-icon">
+          <!-- Premium Medical Life-Drop & Cardiac Pulse Vector Emblem -->
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="loginDropGrad" x1="12" y1="6" x2="36" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF4D6D"/>
+                <stop offset="45%" stop-color="#E63946"/>
+                <stop offset="100%" stop-color="#800F2F"/>
+              </linearGradient>
+              <linearGradient id="loginPulseGrad" x1="8" y1="24" x2="40" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2DD4BF"/>
+                <stop offset="50%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#2DD4BF"/>
+              </linearGradient>
+            </defs>
+            <!-- Orbiting Medical Precision Ring -->
+            <circle cx="24" cy="24" r="21" stroke="rgba(45, 212, 191, 0.3)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <!-- Heart-Droplet Hybrid Life Vessel -->
+            <path d="M24 7 C24 7 13 18.5 13 26.5 C13 32.8 17.9 38 24 38 C30.1 38 35 32.8 35 26.5 C35 18.5 24 7 24 7 Z" fill="url(#loginDropGrad)"/>
+            <!-- 3D Glass Specular Highlight Arc -->
+            <path d="M24 11 C18.5 18 16 23 16 26.5 C16 31 19.5 35 23 35.8" stroke="rgba(255, 255, 255, 0.38)" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- Vital ECG Rhythm Wave -->
+            <path d="M9 25 H16.5 L19 19.5 L22 31.5 L25 15.5 L28 28.5 L30 23.5 H39" stroke="url(#loginPulseGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Apex Life Spark -->
+            <circle cx="24" cy="7" r="2.2" fill="#38BDF8"/>
+          </svg>
+        </div>
+        <h1 class="login-title">EMERGENCY DONOR NETWORK</h1>
+        <p class="login-subtitle">Secure Access Portal &bull; Select Your Role</p>
+      </div>
+
+      <!-- Role Selection Cards -->
+      <div class="login-roles-grid">
+        <div class="role-card active" data-role="hospital" id="role-card-hospital" tabindex="0">
+          <div class="role-icon">🏥</div>
+          <div class="role-title">Hospital Staff</div>
+          <div class="role-desc">Emergency ICU requests, live donor matching</div>
+          <span class="role-pill">Staff</span>
+        </div>
+
+        <div class="role-card" data-role="donor" id="role-card-donor" tabindex="0">
+          <div class="role-icon">🩸</div>
+          <div class="role-title">Donor Portal</div>
+          <div class="role-desc">Register donor, check blood stock shortage</div>
+          <span class="role-pill">Volunteer</span>
+        </div>
+
+        <div class="role-card" data-role="admin" id="role-card-admin" tabindex="0">
+          <div class="role-icon">🛡️</div>
+          <div class="role-title">System Admin</div>
+          <div class="role-desc">Full network registry & match telemetry</div>
+          <span class="role-pill">Admin</span>
+        </div>
+      </div>
+
+      <!-- Centered Login Form -->
+      <form id="login-form" class="login-form" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="login-username">Username / Identifier</label>
+          <input type="text" id="login-username" class="form-input" placeholder="e.g. hospital_staff or enter your name" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <input type="password" id="login-password" class="form-input" placeholder="Enter password (or click 1-click access below)" />
+        </div>
+
+        <div class="login-hints">
+          <span class="login-hint-label">Quick 1-Click Access for Viva Demo:</span>
+          <div class="login-quick-btns">
+            <button type="button" class="btn-quick-role" data-fill-role="hospital">🏥 Hospital Staff</button>
+            <button type="button" class="btn-quick-role" data-fill-role="donor">🩸 Blood Donor</button>
+            <button type="button" class="btn-quick-role" data-fill-role="admin">🛡️ Network Admin</button>
+          </div>
+        </div>
+
+        <div class="login-action-wrap">
+          <button type="submit" class="btn btn-primary btn-block btn-login-submit" id="btn-login-submit">
+            <span>Enter Network Portal</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Navigation & Telemetry Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-section">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Premium Medical Life-Drop & Cardiac Pulse Vector Emblem -->
+          <svg width="30" height="30" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hdrDropGrad" x1="12" y1="6" x2="36" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF4D6D"/>
+                <stop offset="45%" stop-color="#E63946"/>
+                <stop offset="100%" stop-color="#800F2F"/>
+              </linearGradient>
+              <linearGradient id="hdrPulseGrad" x1="8" y1="24" x2="40" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2DD4BF"/>
+                <stop offset="50%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#2DD4BF"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="21" stroke="rgba(45, 212, 191, 0.3)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M24 7 C24 7 13 18.5 13 26.5 C13 32.8 17.9 38 24 38 C30.1 38 35 32.8 35 26.5 C35 18.5 24 7 24 7 Z" fill="url(#hdrDropGrad)"/>
+            <path d="M24 11 C18.5 18 16 23 16 26.5 C16 31 19.5 35 23 35.8" stroke="rgba(255, 255, 255, 0.38)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M9 25 H16.5 L19 19.5 L22 31.5 L25 15.5 L28 28.5 L30 23.5 H39" stroke="url(#hdrPulseGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24" cy="7" r="2.2" fill="#38BDF8"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-title">
+            EMERGENCY DONOR NETWORK
+          </div>
+          <div class="brand-subtitle">Real-Time Blood &amp; Organ Matching Network</div>
+        </div>
+      </div>
+
+      <!-- Center ECG Animated Waveform -->
+      <div class="ecg-container">
+        <svg class="ecg-svg" viewBox="0 0 160 30" aria-label="Live ECG heartbeat monitor">
+          <path class="ecg-line" d="M 0 15 L 35 15 L 45 4 L 55 26 L 65 10 L 75 19 L 85 15 L 160 15"/>
+        </svg>
+        <div class="ecg-telemetry">
+          <span class="pulse-dot" id="connection-pulse-dot"></span>
+          <span id="connection-status-text">INITIALIZING...</span>
+        </div>
+      </div>
+
+      <!-- Right User Profile Section -->
+      <div class="user-profile-section" id="user-profile-section" style="display: none;">
+        <div class="user-badge-wrap">
+          <span class="user-role-badge" id="user-role-badge">HOSPITAL STAFF</span>
+          <span class="user-display-name" id="user-display-name">Dr. Kesharwani</span>
+        </div>
+        <button type="button" class="btn-logout" id="btn-logout" title="Sign out / Switch role">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-bar" aria-label="Main Navigation">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-screen="dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/>
+          <rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Dashboard
+      </button>
+
+      <button class="nav-btn" data-screen="donors">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Donors
+        <span class="nav-badge" id="nav-badge-donors">0</span>
+      </button>
+
+      <button class="nav-btn" data-screen="requests">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        Emergency Requests
+        <span class="nav-badge" id="nav-badge-requests">0</span>
+      </button>
+
+      <button class="nav-btn" data-screen="matches">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+        </svg>
+        Matches
+        <span class="nav-badge" id="nav-badge-matches">0</span>
+      </button>
+
+      <button class="nav-btn" data-screen="simulation">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        Live Race Demo
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Viewports -->
+  <main class="main-content">
+
+    <!-- ====================================================================
+         SCREEN 1: DASHBOARD
+         ==================================================================== -->
+    <section id="screen-dashboard" class="screen-view active">
+      <!-- 4 Stat Cards Grid -->
+      <div class="stats-grid">
+        <div class="card stat-card teal">
+          <div class="stat-header">
+            <span class="stat-label">Available Donors</span>
+            <div class="stat-icon teal">🩸</div>
+          </div>
+          <div class="stat-value mono-num" id="stat-available-donors">--</div>
+          <div class="stat-meta">Ready for immediate match dispatch</div>
+        </div>
+
+        <div class="card stat-card red">
+          <div class="stat-header">
+            <span class="stat-label">Pending Requests</span>
+            <div class="stat-icon red">🚨</div>
+          </div>
+          <div class="stat-value mono-num" id="stat-pending-requests">--</div>
+          <div class="stat-meta">Active queue awaiting allocation</div>
+        </div>
+
+        <div class="card stat-card green">
+          <div class="stat-header">
+            <span class="stat-label">Matches Completed</span>
+            <div class="stat-icon green">🤝</div>
+          </div>
+          <div class="stat-value mono-num" id="stat-total-matches">--</div>
+          <div class="stat-meta">Successful recipient allocations</div>
+        </div>
+
+        <div class="card stat-card amber">
+          <div class="stat-header">
+            <span class="stat-label">Total Donors</span>
+            <div class="stat-icon amber">👥</div>
+          </div>
+          <div class="stat-value mono-num" id="stat-total-donors">--</div>
+          <div class="stat-meta">Registered across all hospitals</div>
+        </div>
+      </div>
+
+      <!-- Dashboard Grid: Blood Stock Chart + Live Activity -->
+      <div class="dashboard-grid">
+        <!-- Available per Blood Group Stock Chart -->
+        <div class="card chart-card">
+          <div class="chart-header">
+            <div>
+              <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                </svg>
+                Available Blood Stock
+              </h2>
+              <div class="section-desc">Real-time availability breakdown across all 8 blood groups</div>
+            </div>
+            <span class="status-badge status-available">Live MySQL</span>
+          </div>
+
+          <div class="chart-bars-container" id="blood-chart-container">
+            <div class="table-loading"><span class="spinner"></span> Loading blood telemetry...</div>
+          </div>
+        </div>
+
+        <!-- Real-Time Activity Feed -->
+        <div class="card activity-card">
+          <div class="chart-header">
+            <div>
+              <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                Emergency Activity Feed
+              </h2>
+              <div class="section-desc">Latest 20 system events, requests &amp; allocations</div>
+            </div>
+            <span class="brand-tag">LATEST 20</span>
+          </div>
+
+          <div class="activity-list" id="activity-feed-list">
+            <div class="table-loading"><span class="spinner"></span> Loading audit feed...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 2: DONORS DIRECTORY
+         ==================================================================== -->
+    <section id="screen-donors" class="screen-view">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            Registered Donors Directory
+          </h1>
+          <div class="section-desc">View, filter, search and register compatible blood and organ donors</div>
+        </div>
+      </div>
+
+      <!-- Add Donor Form (Directly above the table) -->
+      <div class="card inline-form-card">
+        <div class="inline-form-header">
+          <div class="inline-form-title">
+            <span>🩸</span> Add Donor
+          </div>
+          <span style="font-size:0.75rem;color:var(--text-muted);">Registers a donor immediately into MySQL database</span>
+        </div>
+
+        <form id="inline-add-donor-form">
+          <div class="inline-form-grid">
+            <div class="form-group" style="flex:2 1 180px;">
+              <label for="donor-inline-name">Donor Full Name</label>
+              <input type="text" id="donor-inline-name" class="form-input" placeholder="e.g. Asha Sharma" required>
+            </div>
+
+            <div class="form-group" style="flex:1 1 80px;max-width:100px;">
+              <label for="donor-inline-age">Age (18-65)</label>
+              <input type="number" id="donor-inline-age" class="form-input" min="18" max="65" placeholder="Age" required>
+            </div>
+
+            <div class="form-group" style="flex:1.5 1 130px;">
+              <label for="donor-inline-city">City</label>
+              <input type="text" id="donor-inline-city" class="form-input" placeholder="e.g. Puri" required>
+            </div>
+
+            <div class="form-group" style="flex:1 1 110px;max-width:130px;">
+              <label for="donor-inline-blood-group">Blood Group</label>
+              <select id="donor-inline-blood-group" class="form-select" required>
+                <option value="" disabled selected>Group...</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="flex:1.5 1 140px;max-width:170px;">
+              <label for="donor-inline-organ">Optional Organ</label>
+              <select id="donor-inline-organ" class="form-select">
+                <option value="" selected>None (Blood Donor)</option>
+                <option value="KIDNEY">KIDNEY</option>
+                <option value="LIVER">LIVER</option>
+                <option value="CORNEA">CORNEA</option>
+                <option value="HEART">HEART</option>
+                <option value="LUNG">LUNG</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="flex:0 0 auto;">
+              <button type="submit" class="btn btn-primary" id="btn-submit-inline-donor" style="height:36px;padding:0 1.25rem;">
+                Add Donor
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Toolbar: Filter and Search -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-input-wrapper">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="donor-search-input" class="form-input" placeholder="Search by name or city..." aria-label="Search donors">
+          </div>
+
+          <select id="donor-filter-availability" class="form-select" aria-label="Filter availability">
+            <option value="">All Availability Statuses</option>
+            <option value="AVAILABLE">Available Only</option>
+            <option value="RESERVED">Reserved</option>
+            <option value="UNAVAILABLE">Unavailable</option>
+          </select>
+        </div>
+
+        <div class="toolbar-right">
+          <span class="nav-badge" id="donors-count-badge">Loading...</span>
+        </div>
+      </div>
+
+      <!-- Donors Table -->
+      <div class="table-container">
+        <table class="data-table" aria-label="Donors List">
+          <thead>
+            <tr>
+              <th>Donor ID</th>
+              <th>Full Name</th>
+              <th>Age</th>
+              <th>Blood Group</th>
+              <th>Donation Type</th>
+              <th>City</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="donors-table-body">
+            <tr>
+              <td colspan="7" class="table-loading"><span class="spinner"></span> Loading donors registry...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 3: EMERGENCY REQUESTS QUEUE
+         ==================================================================== -->
+    <section id="screen-requests" class="screen-view">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            Pending Emergency Requests Queue
+          </h1>
+          <div class="section-desc">Prioritized triage queue sorted by clinical urgency (Levels 1 to 5)</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-dispatch-all" style="font-weight:700;">
+            ⚡ Dispatch all, most urgent first
+          </button>
+        </div>
+      </div>
+
+      <!-- Raise Request Form (Directly above the queue) -->
+      <div class="card inline-form-card">
+        <div class="inline-form-header">
+          <div class="inline-form-title" style="color:var(--urgent-red);">
+            <span>🚨</span> Raise Request
+          </div>
+          <span style="font-size:0.75rem;color:var(--text-muted);">Enqueues a critical request into the priority matching queue</span>
+        </div>
+
+        <form id="inline-raise-request-form">
+          <div class="inline-form-grid">
+            <div class="form-group" style="flex:2 1 160px;">
+              <label for="request-inline-name">Patient Name</label>
+              <input type="text" id="request-inline-name" class="form-input" placeholder="e.g. Priya Sharma" required>
+            </div>
+
+            <div class="form-group" style="flex:1 1 70px;max-width:90px;">
+              <label for="request-inline-age">Age</label>
+              <input type="number" id="request-inline-age" class="form-input" min="1" max="110" placeholder="Age" required>
+            </div>
+
+            <div class="form-group" style="flex:1 1 110px;max-width:120px;">
+              <label for="request-inline-blood-group">Blood Group</label>
+              <select id="request-inline-blood-group" class="form-select" required>
+                <option value="" disabled selected>Group...</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="flex:1.2 1 130px;max-width:150px;">
+              <label for="request-inline-urgency">Urgency (1-5)</label>
+              <select id="request-inline-urgency" class="form-select" required>
+                <option value="1">1 - Low</option>
+                <option value="2">2 - Moderate</option>
+                <option value="3">3 - Elevated</option>
+                <option value="4">4 - Critical</option>
+                <option value="5" selected>5 - Code Red</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="flex:2.2 1 180px;">
+              <label for="request-inline-hospital">Hospital</label>
+              <select id="request-inline-hospital" class="form-select" required>
+                <option value="" disabled selected>Loading hospitals...</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="flex:1 1 100px;max-width:120px;">
+              <label for="request-inline-type">Type</label>
+              <select id="request-inline-type" class="form-select" required>
+                <option value="BLOOD" selected>BLOOD</option>
+                <option value="ORGAN">ORGAN</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="request-inline-organ-group" style="display:none;flex:1.5 1 140px;">
+              <label for="request-inline-organ">Organ Name</label>
+              <input type="text" id="request-inline-organ" class="form-input" placeholder="e.g. KIDNEY, HEART...">
+            </div>
+
+            <div class="form-group" style="flex:0 0 auto;">
+              <button type="submit" class="btn btn-urgent" id="btn-submit-inline-request" style="height:36px;padding:0 1.25rem;">
+                Raise Request
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Batch Dispatch Summary Container -->
+      <div id="dispatch-summary-container" style="display:none;margin-bottom:1.5rem;"></div>
+
+      <!-- Requests Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span style="font-size:0.85rem;color:var(--text-muted);">
+            High urgency requests (Level 4 &amp; 5) pulse in red for immediate triage action.
+          </span>
+        </div>
+        <div class="toolbar-right">
+          <span class="nav-badge" id="requests-count-badge">Loading...</span>
+        </div>
+      </div>
+
+      <!-- Pending Requests Table -->
+      <div class="table-container">
+        <table class="data-table" aria-label="Pending Requests Table">
+          <thead>
+            <tr>
+              <th>Req #</th>
+              <th>Recipient</th>
+              <th>Blood Group</th>
+              <th>Requirement</th>
+              <th>Requesting Hospital</th>
+              <th>Urgency</th>
+              <th>Match Dispatch Action</th>
+            </tr>
+          </thead>
+          <tbody id="requests-table-body">
+            <tr>
+              <td colspan="7" class="table-loading"><span class="spinner"></span> Loading pending queue...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 4: MATCHES LOG
+         ==================================================================== -->
+    <section id="screen-matches" class="screen-view">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+            </svg>
+            Historical Match Allocations
+          </h1>
+          <div class="section-desc">Audit record of finalized donor-to-recipient emergency match transactions</div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table" aria-label="Matches Table">
+          <thead>
+            <tr>
+              <th>Match ID</th>
+              <th>Donor</th>
+              <th>Recipient</th>
+              <th>Hospital</th>
+              <th>Matched At</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="matches-table-body">
+            <tr>
+              <td colspan="6" class="table-loading"><span class="spinner"></span> Loading match records...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 5: LIVE RACE DEMO (CONCURRENCY SIMULATION)
+         ==================================================================== -->
+    <section id="screen-simulation" class="screen-view">
+      <div class="sim-hero-card">
+        <h1 class="sim-hero-title">Multi-Threaded Concurrency &amp; Race Condition Simulation</h1>
+        <p class="sim-hero-desc">
+          Simulates 5 hospital threads requesting A+ blood simultaneously under race conditions. In Round 1, threads collide without locks; in Round 2, thread-safe synchronization cleanly resolves the contention with zero duplicate matches.
+        </p>
+
+        <div>
+          <button class="btn btn-primary" id="btn-run-simulation" style="font-size:1rem;padding:0.75rem 1.75rem;">
+            ⚡ Simulate 5 Hospitals at Once
+          </button>
+        </div>
+
+        <div>
+          <div class="sim-integrity-pill" id="sim-duplicate-count">
+            Donors matched twice: 0
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparative Side-by-Side Simulation Grid -->
+      <div class="sim-grid">
+        <!-- Round 1: Race Condition Collisions -->
+        <div class="sim-round-card round1">
+          <div class="sim-round-header">
+            <div>
+              <h2 style="font-size:1.05rem;font-weight:700;color:var(--warning-amber);">Round 1: Unsynchronized Race</h2>
+              <div style="font-size:0.75rem;color:var(--text-muted);">Simultaneous requests without locking — multiple threads pick the same donor</div>
+            </div>
+            <span class="status-badge status-reserved">Collisions Expected</span>
+          </div>
+          <div class="sim-threads-list" id="sim-round1-list">
+            <div class="empty-state" style="padding:1.5rem;">
+              <p>Click "Simulate 5 Hospitals at Once" above to observe real multi-threaded race conditions.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Round 2: Thread-Safe Synchronization Resolution -->
+        <div class="sim-round-card round2">
+          <div class="sim-round-header">
+            <div>
+              <h2 style="font-size:1.05rem;font-weight:700;color:var(--success-green);">Round 2: Synchronized Resolution</h2>
+              <div style="font-size:0.75rem;color:var(--text-muted);">Losing threads retry sequentially with synchronized locking — each gets a unique donor</div>
+            </div>
+            <span class="status-badge status-available">Thread-Safe</span>
+          </div>
+          <div class="sim-threads-list" id="sim-round2-list">
+            <div class="empty-state" style="padding:1.5rem;">
+              <p>Synchronized results will appear alongside Round 1 upon running simulation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       MODAL 1: REGISTER NEW DONOR
+       ====================================================================== -->
+  <div class="modal-overlay" id="add-donor-modal" role="dialog" aria-modal="true" aria-labelledby="add-donor-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="add-donor-title">
+          <span>🩸</span> Register New Donor
+        </h2>
+        <button class="modal-close-btn" id="btn-close-add-donor" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <form id="add-donor-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="donor-name">Donor Full Name</label>
+            <input type="text" id="donor-name" class="form-input" style="width:100%" placeholder="e.g. Ramesh Patel" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="donor-age">Age (18 - 65)</label>
+              <input type="number" id="donor-age" class="form-input" style="width:100%" min="18" max="65" placeholder="e.g. 28" required>
+            </div>
+
+            <div class="form-group">
+              <label for="donor-city">City</label>
+              <input type="text" id="donor-city" class="form-input" style="width:100%" placeholder="e.g. Mumbai" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="donor-blood-group">Blood Group</label>
+            <select id="donor-blood-group" class="form-select" style="width:100%" required>
+              <option value="" disabled selected>Select Blood Group...</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Donation Category</label>
+            <div class="segment-group">
+              <input type="radio" id="donor-type-blood" name="donor-type" value="BLOOD" checked>
+              <label for="donor-type-blood" class="segment-label">Blood Donor</label>
+
+              <input type="radio" id="donor-type-organ" name="donor-type" value="ORGAN">
+              <label for="donor-type-organ" class="segment-label">Organ Donor</label>
+            </div>
+          </div>
+
+          <div class="form-group" id="donor-organ-group" style="display:none;">
+            <label for="donor-organ">Organ Offered</label>
+            <select id="donor-organ" class="form-select" style="width:100%">
+              <option value="KIDNEY">KIDNEY</option>
+              <option value="LIVER">LIVER</option>
+              <option value="CORNEA">CORNEA</option>
+              <option value="HEART">HEART</option>
+              <option value="LUNG">LUNG</option>
+            </select>
+            <div class="form-help">Leave organ type omitted for standard whole blood donation.</div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btn-cancel-add-donor">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-donor">Confirm &amp; Register Donor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: RAISE URGENT REQUEST
+       ====================================================================== -->
+  <div class="modal-overlay" id="raise-request-modal" role="dialog" aria-modal="true" aria-labelledby="raise-request-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="raise-request-title">
+          <span>🚨</span> Raise Urgent Emergency Request
+        </h2>
+        <button class="modal-close-btn" id="btn-close-raise-request" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <form id="raise-request-form">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="request-recipient-name">Patient / Recipient Name</label>
+              <input type="text" id="request-recipient-name" class="form-input" style="width:100%" placeholder="e.g. Priya Sharma" required>
+            </div>
+
+            <div class="form-group">
+              <label for="request-recipient-age">Patient Age</label>
+              <input type="number" id="request-recipient-age" class="form-input" style="width:100%" min="1" max="110" placeholder="e.g. 42" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="request-blood-group">Recipient Blood Group</label>
+              <select id="request-blood-group" class="form-select" style="width:100%" required>
+                <option value="" disabled selected>Select Group...</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="request-urgency">Urgency Priority (1 to 5)</label>
+              <select id="request-urgency" class="form-select" style="width:100%" required>
+                <option value="1">Level 1 - Low / Routine</option>
+                <option value="2">Level 2 - Moderate</option>
+                <option value="3">Level 3 - Elevated</option>
+                <option value="4">Level 4 - Critical (Red Alert)</option>
+                <option value="5" selected>Level 5 - Life Threatening (Immediate)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="request-hospital">Requesting Hospital</label>
+            <select id="request-hospital" class="form-select" style="width:100%" required>
+              <option value="" disabled selected>Loading hospitals...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Request Requirement Type</label>
+            <div class="segment-group">
+              <input type="radio" id="request-type-blood" name="request-type" value="BLOOD" checked>
+              <label for="request-type-blood" class="segment-label">Blood Requirement</label>
+
+              <input type="radio" id="request-type-organ" name="request-type" value="ORGAN">
+              <label for="request-type-organ" class="segment-label">Organ Requirement</label>
+            </div>
+          </div>
+
+          <div class="form-group" id="request-organ-group" style="display:none;">
+            <label for="request-organ">Organ Needed</label>
+            <input type="text" id="request-organ" class="form-input" style="width:100%" placeholder="e.g. KIDNEY, LIVER, CORNEA, HEART, LUNG (or SPLEEN to test 409)" value="KIDNEY">
+            <div class="form-help">Supported inventory: KIDNEY, LIVER, CORNEA, HEART, LUNG. Tip: Entering SPLEEN tests the 409 (no donor) path.</div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btn-cancel-raise-request">Cancel</button>
+          <button type="submit" class="btn btn-urgent" id="btn-submit-request">Log Emergency Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: COMPATIBLE DONORS INSPECTION DRAWER
+       ====================================================================== -->
+  <div class="modal-overlay" id="compatible-modal" role="dialog" aria-modal="true" aria-labelledby="compatible-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="compatible-modal-title">Compatible Donors</h2>
+          <div id="compatible-modal-meta" style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;"></div>
+        </div>
+        <button class="modal-close-btn" id="btn-close-compatible" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <div class="modal-body" id="compatible-modal-list">
+        <div class="table-loading"><span class="spinner"></span> Querying matching donors...</div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="btn-dismiss-compatible">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Footer Info -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Emergency Blood &amp; Organ Donor Matching Network</strong> • RDBMS &amp; OOP Course Project
+      </div>
+      <div>
+        REST API Contract &bull; Zero External Dependencies &bull; Offline Ready
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Configuration & Script -->
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

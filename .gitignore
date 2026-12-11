@@ -1,0 +1,23 @@
+# Compiled Java & IDE artifacts
+*.class
+*.jar.bak
+.vscode/
+.idea/
+
+# Local secrets & runtime logs (NEVER push real passwords to GitHub)
+db.properties
+donor-matching-jdbc/db.properties
+match_log.txt
+match_log_backup.txt
+donor-matching-jdbc/match_log.txt
+donor-matching-jdbc/match_log_backup.txt
+
+# Old prototype, study notes, and backup archives
+old/
+donor-matching-jdbc/learn/
+donor-matching-jdbc/STUDY_GUIDE.md
+donor-matching-jdbc/FRONTEND_BRIEF.md
+ERDPlus*
+*.zip
+.DS_Store
+Thumbs.db

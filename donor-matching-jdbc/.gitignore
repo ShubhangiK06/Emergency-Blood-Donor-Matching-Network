@@ -1,0 +1,4 @@
+db.properties
+*.class
+match_log.txt
+match_log_backup.txt
