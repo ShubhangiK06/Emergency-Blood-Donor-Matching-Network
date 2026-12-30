@@ -11,5 +11,5 @@ window.APP_CONFIG = {
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1"
       ? ""
-      : "https://YOUR-RENDER-BACKEND.onrender.com"
+      : "https://emergency-blood-donor-matching-network.onrender.com"
 };
