@@ -6,10 +6,37 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class DBConnection {
 
+    private static final int MAX_POOL_SIZE = 3;
+    private static final Deque<Connection> POOL = new ArrayDeque<Connection>();
+
     public static Connection getConnection() throws SQLException {
+        while (true) {
+            Connection pooled = null;
+            synchronized (POOL) {
+                if (!POOL.isEmpty()) {
+                    pooled = POOL.pop();
+                }
+            }
+            if (pooled == null) {
+                break;
+            }
+            try {
+                if (!pooled.isClosed() && pooled.isValid(2)) {
+                    return pooled;
+                }
+            } catch (SQLException ignore) {
+            }
+            closeQuietly(pooled);
+        }
+        return openNewConnection();
+    }
+
+    private static Connection openNewConnection() throws SQLException {
         String envUrl = System.getenv("DB_URL");
         String envUser = System.getenv("DB_USER");
         String envPassword = System.getenv("DB_PASSWORD");
@@ -60,6 +87,29 @@ public class DBConnection {
     }
 
     public static void close(Connection conn) {
+        if (conn == null) {
+            return;
+        }
+        try {
+            if (conn.isClosed()) {
+                return;
+            }
+            if (!conn.getAutoCommit()) {
+                conn.rollback();
+                conn.setAutoCommit(true);
+            }
+            synchronized (POOL) {
+                if (POOL.size() < MAX_POOL_SIZE) {
+                    POOL.push(conn);
+                    return;
+                }
+            }
+        } catch (SQLException ignore) {
+        }
+        closeQuietly(conn);
+    }
+
+    private static void closeQuietly(Connection conn) {
         if (conn != null) {
             try {
                 conn.close();

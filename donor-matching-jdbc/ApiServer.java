@@ -12,6 +12,7 @@ import java.net.URLDecoder;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.Executors;
 
 public class ApiServer implements HttpHandler {
 
@@ -35,6 +36,7 @@ public class ApiServer implements HttpHandler {
         MatchingService service = new MatchingService(new MatchLogger("match_log.txt"));
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/", new ApiServer(service, "web"));
+        server.setExecutor(Executors.newFixedThreadPool(4));
         server.start();                     // handles one request at a time, which keeps things simple
         System.out.println("Server running at http://localhost:" + port + "   (press Ctrl+C to stop)");
     }

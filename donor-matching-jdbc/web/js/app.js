@@ -610,8 +610,10 @@
     state.isRefreshing = true;
 
     try {
-      // Always refresh stat badges in top navigation
-      loadGlobalStats();
+      // Refresh stat badges in top navigation (dashboard handles stats itself to avoid duplicate API calls)
+      if (state.currentScreen !== "dashboard") {
+        loadGlobalStats();
+      }
 
       switch (state.currentScreen) {
         case "dashboard":
@@ -2504,12 +2506,12 @@
     loadHospitals();
     initAuth();
 
-    // 8. Auto-refresh loop: every 5 seconds, provided user is authenticated and no modal is active
+    // 8. Auto-refresh loop: every 30 seconds while tab is visible and no modal is active
     state.refreshTimer = setInterval(() => {
-      if (state.currentUser && !state.isModalOpen && !state.isSimulating) {
+      if (!document.hidden && state.currentUser && !state.isModalOpen && !state.isSimulating) {
         refreshCurrentScreen();
       }
-    }, 5000);
+    }, 30000);
   }
 
   // Expose global methods for inline HTML onclick handlers
