@@ -21,7 +21,7 @@ A full-stack **RDBMS + Java OOP + JDBC** web application that connects hospitals
 
 ### 1. RDBMS Design & Database Concepts
 - **Normalized Schema ([`schema.sql`](schema.sql)):** 6 tables (`Hospitals`, `Donors`, `Recipients`, `DonationRequests`, `Matches`, `ActivityLog`) with `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, and domain `CHECK` constraints (age bounds, valid ABO/Rh blood groups, urgency 1–5, and blood/organ consistency).
-- **Pre-seeded Dataset ([`data.sql`](data.sql)):** 50 hospitals, 81 donors, 55 recipients, 60 donation requests, and 50 historical matches.
+- **Pre-seeded Dataset ([`data.sql`](data.sql)):** 50 hospitals, 156 donors, 55 recipients, 60 donation requests, and 50 historical matches.
 - **SQL Views ([`views.sql`](views.sql)):**
   - `v_available_donors` (with `WITH CHECK OPTION`)
   - `v_pending_requests` (3-table join)
